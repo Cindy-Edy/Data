@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notes Cindy — EDghost</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Courgette&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+
+  <style>
+    :root {
+      --primary: #0d9488;
+      --primary-dark: #0f766e;
+      --bg: #f1f5f9;
+      --card-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+      --text: #1e293b;
+      --muted: #64748b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: linear-gradient(135deg, #f0fdfa 0%, #f8fafc 50%, #e0f2fe 100%);
+      min-height: 100vh;
+      color: var(--text);
+      padding-bottom: 40px;
+    }
+
+    /* Navbar */
+    .navbar {
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(10px);
+      color: #fff;
+      padding: 14px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.12);
+    }
+
+    .nav-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #fff;
+      text-decoration: none;
+    }
+
+    .brand span {
+      font-family: 'Courgette', cursive;
+      color: #5eead4;
+      font-size: 1.4rem;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      max-width: 340px;
+      min-width: 200px;
+    }
+
+    .search-box i {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #94a3b8;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 9px 14px 9px 38px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+      transition: background 0.2s;
+    }
+
+    .search-box input::placeholder { color: #cbd5e1; }
+    .search-box input:focus { background: rgba(255,255,255,0.22); }
+
+    /* Container */
+    .container {
+      max-width: 1120px;
+      margin: 28px auto 0;
+      padding: 0 18px;
+    }
+
+    .hero-title {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .hero-title h1 {
+      font-size: clamp(1.7rem, 4vw, 2.3rem);
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .hero-title h1 b {
+      font-family: 'Courgette', cursive;
+      color: var(--primary);
+    }
+
+    /* Form Editor Card */
+    .editor-card {
+      max-width: 680px;
+      margin: 0 auto 30px;
+      background: #fff;
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: var(--card-shadow);
+      border: 1px solid #e2e8f0;
+      transition: background-color 0.25s ease;
+    }
+
+    .editor-card input[type="text"],
+    .editor-card textarea {
+      width: 100%;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-family: inherit;
+      color: var(--text);
+    }
+
+    .editor-card input[type="text"] {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      padding: 6px 4px;
+    }
+
+    .editor-card textarea {
+      font-size: 0.95rem;
+      min-height: 95px;
+      resize: vertical;
+      padding: 4px;
+      line-height: 1.5;
+    }
+
+    .editor-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(0,0,0,0.08);
+    }
+
+    .color-picker {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .color-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid rgba(0,0,0,0.15);
+      transition: transform 0.15s;
+    }
+
+    .color-dot.active {
+      transform: scale(1.2);
+      border-color: #0f172a;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: none;
+      border-radius: 999px;
+      padding: 9px 18px;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+
+    .btn-light {
+      background: #e2e8f0;
+      color: #334155;
+    }
+    .btn-light:hover { background: #cbd5e1; }
+
+    .btn-export {
+      background: #16a34a;
+      color: #fff;
+    }
+    .btn-export:hover { background: #15803d; }
+
+    /* Section Header */
+    .notes-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .notes-header h2 {
+      font-size: 1.3rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .count-badge {
+      background: #ccfbf1;
+      color: #0f766e;
+      font-size: 0.8rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    /* Notes Grid */
+    .notes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+      padding: 8px 0;
+    }
+
+    .note-card {
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: var(--card-shadow);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s, box-shadow 0.2s;
+      position: relative;
+      min-height: 160px;
+    }
+
+    .note-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
+    }
+
+    .note-card.pinned {
+      border: 2px solid var(--primary);
+    }
+
+    .note-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      padding-right: 28px;
+      word-break: break-word;
+    }
+
+    .note-text {
+      font-size: 0.92rem;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: #334155;
+      flex: 1;
+    }
+
+    .pin-btn {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: rgba(255,255,255,0.7);
+      border: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      cursor: pointer;
+      color: #64748b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+
+    .pin-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .note-footer {
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(0,0,0,0.06);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .note-time {
+      font-size: 0.72rem;
+      color: #64748b;
+    }
+
+    .note-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .icon-action {
+      border: none;
+      background: rgba(255,255,255,0.75);
+      color: #334155;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+    }
+
+    .icon-action.edit:hover { background: #dbeafe; color: #1d4ed8; }
+    .icon-action.delete:hover { background: #fee2e2; color: #dc2626; }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--muted);
+      background: rgba(255,255,255,0.65);
+      border-radius: 16px;
+      border: 2px dashed #cbd5e1;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 40px;
+    }
+
+    footer .heart { color: #ef4444; }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a class="brand" href="#">
+        <i class="fa-solid fa-note-sticky" style="color:#5eead4;"></i>
+        <span>Notes</span> EDghost
+      </a>
+      <div class="search-box">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="search" id="searchTxt" placeholder="Cari judul atau isi catatan...">
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="hero-title">
+      <h1>Welcome To <b>Notes</b> Cindy</h1>
+    </div>
+
+    <!-- Form Tambah / Edit Catatan -->
+    <section class="editor-card" id="editorCard">
+      <input type="text" id="noteTitle" placeholder="Judul catatan (opsional)...">
+      <textarea id="noteText" placeholder="Tulis catatan di sini..."></textarea>
+
+      <div class="editor-toolbar">
+        <div class="color-picker" id="colorPicker">
+          <div class="color-dot active" data-color="#ffffff" style="background:#ffffff;" title="Putih"></div>
+          <div class="color-dot" data-color="#fef9c3" style="background:#fef9c3;" title="Kuning"></div>
+          <div class="color-dot" data-color="#e0f2fe" style="background:#e0f2fe;" title="Biru Muda"></div>
+          <div class="color-dot" data-color="#dcfce7" style="background:#dcfce7;" title="Hijau Mint"></div>
+          <div class="color-dot" data-color="#fce7f3" style="background:#fce7f3;" title="Pink"></div>
+          <div class="color-dot" data-color="#ede9fe" style="background:#ede9fe;" title="Lavender"></div>
+        </div>
+
+        <div class="btn-group">
+          <button type="button" class="btn btn-light" id="clearBtn">Clear</button>
+          <button type="button" class="btn btn-primary" id="saveBtn">
+            <i class="fa-solid fa-plus"></i> Add Note
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Daftar Catatan -->
+    <div class="notes-header">
+      <h2>Your Notes <span class="count-badge" id="noteCount">0</span></h2>
+      <button type="button" id="downloadBtn" class="btn btn-export">
+        <i class="fa-solid fa-image"></i> Unduh Catatan (JPG)
+      </button>
+    </div>
+
+    <div id="notesGrid" class="notes-grid">
+      <div class="empty-state">
+        <i class="fa-solid fa-spinner fa-spin fa-lg"></i><br><br>Memuat catatan...
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    Made with <span class="heart">♥</span> by <b>Edy &amp; Cindy</b>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // GANTI DENGAN URL WEB APP GOOGLE APPS SCRIPT ANDA (/exec)
+    // =========================================================================
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxYi7oFcSmlFVeElfueha9ktzO1Om9lc23Ch4To1boA5AtIqHOWOudwJXtSdGqrFZQ4/exec';
+
+    let allNotes = [];
+    let selectedColor = '#ffffff';
+    let editingId = null;
+
+    const editorCard = document.getElementById('editorCard');
+    const noteTitleInput = document.getElementById('noteTitle');
+    const noteTextInput = document.getElementById('noteText');
+    const saveBtn = document.getElementById('saveBtn');
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text || '';
+      return div.innerHTML;
+    }
+
+    // Pilih warna kartu catatan
+    document.querySelectorAll('.color-dot').forEach(dot => {
+      dot.addEventListener('click', () => {
+        document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('active'));
+        dot.classList.add('active');
+        selectedColor = dot.dataset.color;
+        editorCard.style.backgroundColor = selectedColor;
+      });
+    });
+
+    function resetEditor() {
+      editingId = null;
+      noteTitleInput.value = '';
+      noteTextInput.value = '';
+      selectedColor = '#ffffff';
+      editorCard.style.backgroundColor = '#ffffff';
+      document.querySelectorAll('.color-dot').forEach(d => {
+        d.classList.toggle('active', d.dataset.color === '#ffffff');
+      });
+      saveBtn.innerHTML = '<i class="fa-solid fa-plus"></i> Add Note';
+    }
+
+    document.getElementById('clearBtn').addEventListener('click', resetEditor);
+
+    // Ambil semua catatan
+    async function loadNotes() {
+      try {
+        const res = await fetch(SCRIPT_URL);
+        const data = await res.json();
+        if (data.status === 'success') {
+          allNotes = data.notes || [];
+          renderNotes();
+        } else {
+          throw new Error(data.message);
+        }
+      } catch (err) {
+        document.getElementById('notesGrid').innerHTML = `
+          <div class="empty-state" style="color:#dc2626;">
+            <i class="fa-solid fa-triangle-exclamation fa-lg"></i><br><br>
+            Gagal memuat catatan. Pastikan <b>SCRIPT_URL</b> sudah diisi URL Web App terbaru.
+          </div>`;
+      }
+    }
+
+    function renderNotes() {
+      const keyword = document.getElementById('searchTxt').value.toLowerCase().trim();
+      document.getElementById('noteCount').textContent = allNotes.length;
+
+      const sorted = [...allNotes].sort((a, b) => Number(b.pinned) - Number(a.pinned));
+      const filtered = sorted.filter(n =>
+        (n.title || '').toLowerCase().includes(keyword) ||
+        (n.text || '').toLowerCase().includes(keyword)
+      );
+
+      const grid = document.getElementById('notesGrid');
+      if (!filtered.length) {
+        grid.innerHTML = `
+          <div class="empty-state">
+            <i class="fa-regular fa-note-sticky fa-2x"></i><br><br>
+            Belum ada catatan yang cocok. Tulis catatan pertamamu di atas!
+          </div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(n => `
+        <article class="note-card ${n.pinned ? 'pinned' : ''}" style="background:${n.color || '#ffffff'};">
+          <button class="pin-btn ${n.pinned ? 'active' : ''}" onclick="togglePin('${n.id}', ${!n.pinned})" title="${n.pinned ? 'Lepas Sematan' : 'Sematkan'}">
+            <i class="fa-solid fa-thumbtack"></i>
+          </button>
+          <div>
+            ${n.title ? `<div class="note-title">${escapeHtml(n.title)}</div>` : ''}
+            <div class="note-text">${escapeHtml(n.text)}</div>
+          </div>
+          <div class="note-footer">
+            <span class="note-time">${escapeHtml(n.timestamp || '')}</span>
+            <div class="note-actions">
+              <button class="icon-action edit" onclick="startEdit('${n.id}')" title="Edit"><i class="fa-solid fa-pen"></i></button>
+              <button class="icon-action delete" onclick="deleteNote('${n.id}')" title="Hapus"><i class="fa-solid fa-trash"></i></button>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    // Simpan / Update catatan
+    saveBtn.addEventListener('click', async () => {
+      const title = noteTitleInput.value.trim();
+      const text = noteTextInput.value.trim();
+
+      if (!text && !title) {
+        Swal.fire({ icon: 'warning', title: 'Kosong', text: 'Tulis judul atau isi catatan dulu ya.' });
+        return;
+      }
+
+      const timestamp = new Date().toLocaleString('id-ID', {
+        year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
+      });
+
+      const existing = editingId ? allNotes.find(n => n.id === editingId) : null;
+      const payload = {
+        action: editingId ? 'update' : 'add',
+        id: editingId,
+        title,
+        text,
+        color: selectedColor,
+        pinned: existing ? existing.pinned : false,
+        timestamp
+      };
+
+      saveBtn.disabled = true;
+      saveBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan...';
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const result = await res.json();
+        if (result.status === 'success') {
+          if (editingId) {
+            allNotes = allNotes.map(n => n.id === editingId ? result.note : n);
+          } else {
+            allNotes.push(result.note);
+          }
+          resetEditor();
+          renderNotes();
+        } else {
+          throw new Error(result.message);
+        }
+      } catch (err) {
+        Swal.fire({ icon: 'error', title: 'Gagal', text: err.message });
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.innerHTML = editingId
+          ? '<i class="fa-solid fa-check"></i> Update Note'
+          : '<i class="fa-solid fa-plus"></i> Add Note';
+      }
+    });
+
+    function startEdit(id) {
+      const n = allNotes.find(item => item.id === id);
+      if (!n) return;
+      editingId = n.id;
+      noteTitleInput.value = n.title || '';
+      noteTextInput.value = n.text || '';
+      selectedColor = n.color || '#ffffff';
+      editorCard.style.backgroundColor = selectedColor;
+      document.querySelectorAll('.color-dot').forEach(d => {
+        d.classList.toggle('active', d.dataset.color === selectedColor);
+      });
+      saveBtn.innerHTML = '<i class="fa-solid fa-check"></i> Update Note';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      noteTextInput.focus();
+    }
+
+    async function togglePin(id, newPinned) {
+      allNotes = allNotes.map(n => n.id === id ? { ...n, pinned: newPinned } : n);
+      renderNotes();
+      try {
+        await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'pin', id, pinned: newPinned })
+        });
+      } catch (_) {}
+    }
+
+    async function deleteNote(id) {
+      const confirmRes = await Swal.fire({
+        title: 'Hapus catatan ini?',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#dc2626',
+        confirmButtonText: 'Ya, Hapus',
+        cancelButtonText: 'Batal'
+      });
+      if (!confirmRes.isConfirmed) return;
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'delete', id })
+        });
+        const result = await res.json();
+        if (result.status === 'success') {
+          allNotes = allNotes.filter(n => n.id !== id);
+          if (editingId === id) resetEditor();
+          renderNotes();
+        }
+      } catch (err) {
+        Swal.fire({ icon: 'error', title: 'Gagal menghapus', text: err.message });
+      }
+    }
+
+    document.getElementById('searchTxt').addEventListener('input', renderNotes);
+
+    document.getElementById('downloadBtn').addEventListener('click', () => {
+      const target = document.getElementById('notesGrid');
+      html2canvas(target, { scale: 2, backgroundColor: '#f8fafc' }).then(canvas => {
+        const link = document.createElement('a');
+        link.href = canvas.toDataURL('image/jpeg', 0.92);
+        link.download = 'notes_cindy.jpg';
+        link.click();
+      });
+    });
+
+    window.addEventListener('load', loadNotes);
+  </script>
+</body>
+</html>
